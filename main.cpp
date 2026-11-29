@@ -87,6 +87,44 @@ int main() {
     const Matrix& stala_macierz = macierz;
     sprawdz(stala_macierz.at(2, 3) == 42, "Stala wersja at() odczytuje element");
 
+    Matrix test_wstaw(3);
+    Matrix& wynik_wstaw = test_wstaw.wstaw(0, 0, 11);
+    test_wstaw.wstaw(1, 2, 22).wstaw(2, 1, 33);
+    sprawdz(&wynik_wstaw == &test_wstaw && test_wstaw.at(0, 0) == 11 &&
+                test_wstaw.at(1, 2) == 22 && test_wstaw.at(2, 1) == 33,
+            "wstaw() zmienia wartosci w roznych miejscach i zwraca biezacy obiekt");
+    sprawdz(test_wstaw.pokaz(0, 0) == 11 && test_wstaw.pokaz(1, 2) == 22 &&
+                test_wstaw.pokaz(2, 1) == 33,
+            "pokaz() odczytuje wskazane elementy");
+
+    Matrix test_transpozycji(3);
+    test_transpozycji.wstaw(0, 0, 1).wstaw(0, 1, 2).wstaw(0, 2, 3)
+        .wstaw(1, 0, 4).wstaw(1, 1, 5).wstaw(1, 2, 6)
+        .wstaw(2, 0, 7).wstaw(2, 1, 8).wstaw(2, 2, 9);
+    Matrix& wynik_transpozycji = test_transpozycji.dowroc();
+    sprawdz(&wynik_transpozycji == &test_transpozycji &&
+                test_transpozycji.pokaz(0, 0) == 1 && test_transpozycji.pokaz(0, 1) == 4 &&
+                test_transpozycji.pokaz(0, 2) == 7 && test_transpozycji.pokaz(1, 0) == 2 &&
+                test_transpozycji.pokaz(1, 1) == 5 && test_transpozycji.pokaz(1, 2) == 8 &&
+                test_transpozycji.pokaz(2, 0) == 3 && test_transpozycji.pokaz(2, 1) == 6 &&
+                test_transpozycji.pokaz(2, 2) == 9,
+            "dowroc() poprawnie transponuje macierz z roznymi wartosciami");
+
+    Matrix test_1x1(1);
+    test_1x1.wstaw(0, 0, 17);
+    test_1x1.dowroc();
+    sprawdz(test_1x1.size() == 1 && test_1x1.pokaz(0, 0) == 17,
+            "Transpozycja macierzy 1x1 pozostawia jej element bez zmian");
+
+    sprawdz_wyjatek<std::out_of_range>([&test_wstaw] { test_wstaw.wstaw(-1, 0, 5); },
+                                      "wstaw() odrzuca ujemny indeks");
+    sprawdz_wyjatek<std::out_of_range>([&test_wstaw] { test_wstaw.wstaw(0, 3, 5); },
+                                      "wstaw() odrzuca indeks poza macierza");
+    sprawdz_wyjatek<std::out_of_range>([&test_wstaw] { test_wstaw.pokaz(3, 0); },
+                                      "pokaz() odrzuca indeks poza macierza");
+    sprawdz_wyjatek<std::out_of_range>([&test_wstaw] { test_wstaw.pokaz(0, -1); },
+                                      "pokaz() odrzuca ujemny indeks");
+
     sprawdz_wyjatek<std::out_of_range>([&macierz] { macierz.at(-1, 0); },
                                       "Ujemny indeks wiersza zglasza wyjatek");
     sprawdz_wyjatek<std::out_of_range>([&macierz] { macierz.at(0, 4); },

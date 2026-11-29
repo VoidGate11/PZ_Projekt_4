@@ -91,6 +91,26 @@ int Matrix::size() const noexcept {
     return n;
 }
 
+Matrix& Matrix::wstaw(int wiersz, int kolumna, int wartosc) {
+    at(wiersz, kolumna) = wartosc;
+    return *this;
+}
+
+int Matrix::pokaz(int x, int y) const {
+    return at(x, y);
+}
+
+Matrix& Matrix::dowroc() {
+    // Zamienia elementy po obu stronach przekątnej głównej.
+    for (int wiersz = 0; wiersz < n; ++wiersz) {
+        for (int kolumna = wiersz + 1; kolumna < n; ++kolumna) {
+            std::swap(at(wiersz, kolumna), at(kolumna, wiersz));
+        }
+    }
+
+    return *this;
+}
+
 int& Matrix::at(int wiersz, int kolumna) {
     if (wiersz < 0 || kolumna < 0 || wiersz >= n || kolumna >= n) {
         throw std::out_of_range("Indeks poza zakresem macierzy.");
