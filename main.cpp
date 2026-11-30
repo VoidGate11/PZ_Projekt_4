@@ -143,6 +143,56 @@ int main() {
         macierz.alokuj((std::numeric_limits<int>::max)());
     }, "alokuj() odrzuca rozmiar powodujacy przepelnienie");
 
+    Matrix a(2);
+    a.wstaw(0, 0, 1).wstaw(0, 1, 2).wstaw(1, 0, 3).wstaw(1, 1, 4);
+    Matrix b(2);
+    b.wstaw(0, 0, 5).wstaw(0, 1, 6).wstaw(1, 0, 7).wstaw(1, 1, 8);
+
+    Matrix suma = a + b;
+    sprawdz(suma.pokaz(0, 0) == 6 && suma.pokaz(0, 1) == 8 &&
+                suma.pokaz(1, 0) == 10 && suma.pokaz(1, 1) == 12,
+            "Dodawanie macierzy wykonuje dzialania element po elemencie");
+
+    Matrix iloczyn = a * b;
+    sprawdz(iloczyn.pokaz(0, 0) == 19 && iloczyn.pokaz(0, 1) == 22 &&
+                iloczyn.pokaz(1, 0) == 43 && iloczyn.pokaz(1, 1) == 50,
+            "Mnozenie macierzy stosuje klasyczny wzor");
+
+    Matrix suma_skalar = a + 3;
+    sprawdz(suma_skalar.pokaz(0, 0) == 4 && suma_skalar.pokaz(1, 1) == 7,
+            "Macierz + liczba dodaje liczbe do kazdego elementu");
+
+    Matrix iloczyn_skalar = a * 3;
+    sprawdz(iloczyn_skalar.pokaz(0, 0) == 3 && iloczyn_skalar.pokaz(1, 1) == 12,
+            "Macierz * liczba mnozy kazdy element");
+
+    Matrix roznica_skalar = a - 3;
+    sprawdz(roznica_skalar.pokaz(0, 0) == -2 && roznica_skalar.pokaz(1, 1) == 1,
+            "Macierz - liczba odejmuje liczbe od kazdego elementu");
+
+    Matrix suma_lewostronna = 3 + a;
+    sprawdz(suma_lewostronna.pokaz(0, 0) == 4 && suma_lewostronna.pokaz(1, 1) == 7,
+            "Liczba + macierz dodaje liczbe do kazdego elementu");
+
+    Matrix iloczyn_lewostronny = 3 * a;
+    sprawdz(iloczyn_lewostronny.pokaz(0, 0) == 3 && iloczyn_lewostronny.pokaz(1, 1) == 12,
+            "Liczba * macierz mnozy kazdy element");
+
+    Matrix roznica_lewostronna = 3 - a;
+    sprawdz(roznica_lewostronna.pokaz(0, 0) == 2 && roznica_lewostronna.pokaz(0, 1) == 1 &&
+                roznica_lewostronna.pokaz(1, 0) == 0 && roznica_lewostronna.pokaz(1, 1) == -1,
+            "Liczba - macierz oblicza liczbe minus kazdy element");
+
+    sprawdz(a.pokaz(0, 0) == 1 && a.pokaz(1, 1) == 4 &&
+                b.pokaz(0, 0) == 5 && b.pokaz(1, 1) == 8,
+            "Operatory arytmetyczne nie zmieniaja operandow");
+
+    Matrix inny_rozmiar(1);
+    sprawdz_wyjatek<std::invalid_argument>([&a, &inny_rozmiar] { (void)(a + inny_rozmiar); },
+                                          "Dodawanie odrzuca macierze o roznych wymiarach");
+    sprawdz_wyjatek<std::invalid_argument>([&a, &inny_rozmiar] { (void)(a * inny_rozmiar); },
+                                          "Mnozenie odrzuca macierze o roznych wymiarach");
+
     std::cout << "\nWynik: " << (liczba_testow - liczba_bledow) << "/"
               << liczba_testow << " testow zaliczonych.\n";
     return liczba_bledow == 0 ? 0 : 1;

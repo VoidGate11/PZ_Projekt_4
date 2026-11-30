@@ -1,6 +1,8 @@
 ﻿#include "matrix.h"
 
 #include <algorithm>
+#include <cstdlib>
+#include <ctime>
 #include <limits>
 #include <stdexcept>
 #include <utility>
@@ -25,6 +27,15 @@ std::size_t sprawdz_liczbe_elementow(int wymiar) {
     }
 
     return liczba_elementow;
+}
+
+// Inicjalizuje generator tylko raz, aby kolejne wywołania nie powtarzały sekwencji.
+void zainicjuj_generator_losowy() {
+    static bool zainicjalizowany = false;
+    if (!zainicjalizowany) {
+        std::srand(static_cast<unsigned int>(std::time(nullptr)));
+        zainicjalizowany = true;
+    }
 }
 }
 
@@ -111,6 +122,199 @@ Matrix& Matrix::dowroc() {
     return *this;
 }
 
+Matrix& Matrix::losuj() {
+    if (n == 0 || !elementy) {
+        throw std::logic_error("Nie mozna losowac w niezainicjalizowanej macierzy.");
+    }
+
+    zainicjuj_generator_losowy();
+
+    const std::size_t liczba_elementow = static_cast<std::size_t>(n) * n;
+    for (std::size_t i = 0; i < liczba_elementow; ++i) {
+        elementy[i] = std::rand() % 10;
+    }
+
+    return *this;
+}
+
+Matrix& Matrix::losuj(int x) {
+    if (x < 0) {
+        throw std::invalid_argument("Liczba losowanych pozycji nie moze byc ujemna.");
+    }
+    if (x == 0) {
+        return *this;
+    }
+    if (n == 0 || !elementy) {
+        throw std::logic_error("Nie mozna losowac w niezainicjalizowanej macierzy.");
+    }
+
+    const std::size_t liczba_pol = static_cast<std::size_t>(n) * n;
+    if (static_cast<std::size_t>(x) > liczba_pol) {
+        throw std::invalid_argument("Liczba pozycji przekracza liczbe pol macierzy.");
+    }
+
+    zainicjuj_generator_losowy();
+
+    // Mieszanie indeksów bez powtórzeń pozwala wybrać dokładnie x różnych pól.
+    auto pozycje = std::make_unique<std::size_t[]>(liczba_pol);
+    for (std::size_t i = 0; i < liczba_pol; ++i) {
+        pozycje[i] = i;
+    }
+
+    for (int i = 0; i < x; ++i) {
+        const std::size_t indeks = static_cast<std::size_t>(i);
+        const std::size_t pozostale = liczba_pol - indeks;
+        const std::size_t wylosowany = indeks + static_cast<std::size_t>(std::rand()) % pozostale;
+        std::swap(pozycje[indeks], pozycje[wylosowany]);
+        elementy[pozycje[indeks]] = std::rand() % 10;
+    }
+
+    return *this;
+}
+
+Matrix& Matrix::diagonalna(int* t) {
+    if (n == 0 || !elementy) {
+        throw std::logic_error("Macierz nie ma przydzielonej pamieci.");
+    }
+    if (t == nullptr) {
+        throw std::invalid_argument("Tablica wartosci nie moze byc pusta.");
+    }
+
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            at(i, j) = 0;
+        }
+        at(i, i) = t[i];
+    }
+
+    return *this;
+}
+
+Matrix& Matrix::diagonalna_k(int k, int* t) {
+    if (n == 0 || !elementy) {
+        throw std::logic_error("Macierz nie ma przydzielonej pamieci.");
+    }
+    if (k <= -n || k >= n) {
+        throw std::out_of_range("Przesuniecie przekatnej jest poza macierza.");
+    }
+    if (t == nullptr) {
+        throw std::invalid_argument("Tablica wartosci nie moze byc pusta.");
+    }
+
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            at(i, j) = 0;
+        }
+    }
+
+    int indeks_tablicy = 0;
+    if (k >= 0) {
+        for (int wiersz = 0; wiersz < n - k; ++wiersz) {
+            at(wiersz, wiersz + k) = t[indeks_tablicy];
+            ++indeks_tablicy;
+        }
+    } else {
+        for (int wiersz = -k; wiersz < n; ++wiersz) {
+            at(wiersz, wiersz + k) = t[indeks_tablicy];
+            ++indeks_tablicy;
+        }
+    }
+
+    return *this;
+}
+
+Matrix& Matrix::kolumna(int x, int* t) {
+    if (n == 0 || !elementy) {
+        throw std::logic_error("Macierz nie ma przydzielonej pamieci.");
+    }
+    if (x < 0 || x >= n) {
+        throw std::out_of_range("Indeks kolumny jest poza macierza.");
+    }
+    if (t == nullptr) {
+        throw std::invalid_argument("Tablica wartosci nie moze byc pusta.");
+    }
+
+    for (int i = 0; i < n; ++i) {
+        at(i, x) = t[i];
+    }
+
+    return *this;
+}
+
+Matrix& Matrix::wiersz(int y, int* t) {
+    if (n == 0 || !elementy) {
+        throw std::logic_error("Macierz nie ma przydzielonej pamieci.");
+    }
+    if (y < 0 || y >= n) {
+        throw std::out_of_range("Indeks wiersza jest poza macierza.");
+    }
+    if (t == nullptr) {
+        throw std::invalid_argument("Tablica wartosci nie moze byc pusta.");
+    }
+
+    for (int i = 0; i < n; ++i) {
+        at(y, i) = t[i];
+    }
+
+    return *this;
+}
+
+Matrix& Matrix::przekatna() {
+    if (n == 0 || !elementy) {
+        throw std::logic_error("Macierz nie ma przydzielonej pamieci.");
+    }
+
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            at(i, j) = (i == j) ? 1 : 0;
+        }
+    }
+
+    return *this;
+}
+
+Matrix& Matrix::pod_przekatna() {
+    if (n == 0 || !elementy) {
+        throw std::logic_error("Macierz nie ma przydzielonej pamieci.");
+    }
+
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            at(i, j) = (i > j) ? 1 : 0;
+        }
+    }
+
+    return *this;
+}
+
+Matrix& Matrix::nad_przekatna() {
+    if (n == 0 || !elementy) {
+        throw std::logic_error("Macierz nie ma przydzielonej pamieci.");
+    }
+
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            at(i, j) = (i < j) ? 1 : 0;
+        }
+    }
+
+    return *this;
+}
+
+Matrix& Matrix::szachownica() {
+    if (n == 0 || !elementy) {
+        throw std::logic_error("Macierz nie ma przydzielonej pamieci.");
+    }
+
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            at(i, j) = ((i + j) % 2 == 0) ? 0 : 1;
+        }
+    }
+
+    return *this;
+}
+
 int& Matrix::at(int wiersz, int kolumna) {
     if (wiersz < 0 || kolumna < 0 || wiersz >= n || kolumna >= n) {
         throw std::out_of_range("Indeks poza zakresem macierzy.");
@@ -125,4 +329,95 @@ const int& Matrix::at(int wiersz, int kolumna) const {
     }
 
     return elementy[static_cast<std::size_t>(wiersz) * n + kolumna];
+}
+
+Matrix Matrix::operator+(const Matrix& other) const {
+    if (n != other.n) {
+        throw std::invalid_argument("Macierze musza miec takie same wymiary.");
+    }
+    if (n == 0 || !elementy || !other.elementy) {
+        throw std::invalid_argument("Nie mozna dodawac pustych macierzy.");
+    }
+
+    Matrix wynik(n);
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            wynik.at(i, j) = at(i, j) + other.at(i, j);
+        }
+    }
+
+    return wynik;
+}
+
+Matrix Matrix::operator*(const Matrix& other) const {
+    if (n != other.n) {
+        throw std::invalid_argument("Macierze musza miec takie same wymiary.");
+    }
+    if (n == 0 || !elementy || !other.elementy) {
+        throw std::invalid_argument("Nie mozna mnozyc pustych macierzy.");
+    }
+
+    Matrix wynik(n);
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            wynik.at(i, j) = 0;
+            for (int k = 0; k < n; ++k) {
+                wynik.at(i, j) += at(i, k) * other.at(k, j);
+            }
+        }
+    }
+
+    return wynik;
+}
+
+Matrix Matrix::operator+(int wartosc) const {
+    Matrix wynik(*this);
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            wynik.at(i, j) = at(i, j) + wartosc;
+        }
+    }
+
+    return wynik;
+}
+
+Matrix Matrix::operator*(int wartosc) const {
+    Matrix wynik(*this);
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            wynik.at(i, j) = at(i, j) * wartosc;
+        }
+    }
+
+    return wynik;
+}
+
+Matrix Matrix::operator-(int wartosc) const {
+    Matrix wynik(*this);
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < n; ++j) {
+            wynik.at(i, j) = at(i, j) - wartosc;
+        }
+    }
+
+    return wynik;
+}
+
+Matrix operator+(int wartosc, const Matrix& macierz) {
+    return macierz + wartosc;
+}
+
+Matrix operator*(int wartosc, const Matrix& macierz) {
+    return macierz * wartosc;
+}
+
+Matrix operator-(int wartosc, const Matrix& macierz) {
+    Matrix wynik(macierz.n);
+    for (int i = 0; i < macierz.n; ++i) {
+        for (int j = 0; j < macierz.n; ++j) {
+            wynik.at(i, j) = wartosc - macierz.at(i, j);
+        }
+    }
+
+    return wynik;
 }
