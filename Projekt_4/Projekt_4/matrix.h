@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <cstddef>
 #include <iosfwd>
@@ -66,3 +66,4 @@ private:
     int n;
     std::unique_ptr<int[]> elementy;
 };
+#pragma once

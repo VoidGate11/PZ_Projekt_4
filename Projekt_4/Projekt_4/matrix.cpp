@@ -1,4 +1,4 @@
-﻿#include "matrix.h"
+#include "matrix.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -8,35 +8,35 @@
 #include <utility>
 
 namespace {
-// Sprawdza wymiar i zabezpiecza obliczenie liczby elementów macierzy.
-std::size_t sprawdz_liczbe_elementow(int wymiar) {
-    if (wymiar <= 0) {
-        throw std::invalid_argument("Rozmiar macierzy musi byc wiekszy od zera.");
+    // Sprawdza wymiar i zabezpiecza obliczenie liczby elementów macierzy.
+    std::size_t sprawdz_liczbe_elementow(int wymiar) {
+        if (wymiar <= 0) {
+            throw std::invalid_argument("Rozmiar macierzy musi byc wiekszy od zera.");
+        }
+
+        const std::size_t n = static_cast<std::size_t>(wymiar);
+        if (n > std::numeric_limits<std::size_t>::max() / n) {
+            throw std::length_error("Rozmiar macierzy jest zbyt duzy.");
+        }
+
+        const std::size_t liczba_elementow = n * n;
+        const std::size_t maksymalna_liczba_elementow =
+            static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(int);
+        if (liczba_elementow > maksymalna_liczba_elementow) {
+            throw std::length_error("Rozmiar macierzy jest zbyt duzy.");
+        }
+
+        return liczba_elementow;
     }
 
-    const std::size_t n = static_cast<std::size_t>(wymiar);
-    if (n > std::numeric_limits<std::size_t>::max() / n) {
-        throw std::length_error("Rozmiar macierzy jest zbyt duzy.");
+    // Inicjalizuje generator tylko raz, aby kolejne wywołania nie powtarzały sekwencji.
+    void zainicjuj_generator_losowy() {
+        static bool zainicjalizowany = false;
+        if (!zainicjalizowany) {
+            std::srand(static_cast<unsigned int>(std::time(nullptr)));
+            zainicjalizowany = true;
+        }
     }
-
-    const std::size_t liczba_elementow = n * n;
-    const std::size_t maksymalna_liczba_elementow =
-        static_cast<std::size_t>(std::numeric_limits<std::ptrdiff_t>::max()) / sizeof(int);
-    if (liczba_elementow > maksymalna_liczba_elementow) {
-        throw std::length_error("Rozmiar macierzy jest zbyt duzy.");
-    }
-
-    return liczba_elementow;
-}
-
-// Inicjalizuje generator tylko raz, aby kolejne wywołania nie powtarzały sekwencji.
-void zainicjuj_generator_losowy() {
-    static bool zainicjalizowany = false;
-    if (!zainicjalizowany) {
-        std::srand(static_cast<unsigned int>(std::time(nullptr)));
-        zainicjalizowany = true;
-    }
-}
 }
 
 Matrix::Matrix()
@@ -87,8 +87,8 @@ Matrix& Matrix::alokuj(int rozmiar) {
         const int wspolny_wymiar = std::min(n, rozmiar);
         for (int wiersz = 0; wiersz < wspolny_wymiar; ++wiersz) {
             std::copy_n(elementy.get() + static_cast<std::size_t>(wiersz) * n,
-                        wspolny_wymiar,
-                        nowe_elementy.get() + static_cast<std::size_t>(wiersz) * rozmiar);
+                wspolny_wymiar,
+                nowe_elementy.get() + static_cast<std::size_t>(wiersz) * rozmiar);
         }
 
         elementy = std::move(nowe_elementy);
@@ -213,7 +213,8 @@ Matrix& Matrix::diagonalna_k(int k, int* t) {
             at(wiersz, wiersz + k) = t[indeks_tablicy];
             ++indeks_tablicy;
         }
-    } else {
+    }
+    else {
         for (int wiersz = -k; wiersz < n; ++wiersz) {
             at(wiersz, wiersz + k) = t[indeks_tablicy];
             ++indeks_tablicy;
